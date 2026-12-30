@@ -4,7 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b16">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
 <title>FF PROXY</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -30,6 +34,7 @@ input,select{background:#222d43;color:white}
 .small{color:#9daac1;font-size:13px}
 </style>
 </head>
+
 <body>
 <div class="app">
 <h1>⚡ FF PROXY</h1>
@@ -38,7 +43,7 @@ input,select{background:#222d43;color:white}
 <div class="card">
  <p class="small">CONNECTION STATUS</p>
  <div class="status" id="status">● DISCONNECTED</div>
- <button onclick="connect()" id="connect">CONNECT</button>
+ <button onclick="connect()">CONNECT</button>
  <button onclick="disconnect()" class="disconnect">DISCONNECT</button>
 </div>
 
@@ -66,8 +71,8 @@ input,select{background:#222d43;color:white}
 
 <div class="card">
 <h3>📊 Network Information</h3>
-<div class="info"><span>Connection</span><b id="connection">Offline</b></div>
-<div class="info"><span>Server</span><b id="serverName">None</b></div>
+<div class="info"><span>Internet</span><b id="connection">Checking...</b></div>
+<div class="info"><span>Proxy</span><b id="serverName">None</b></div>
 <div class="info"><span>Ping</span><b id="ping">--</b></div>
 </div>
 
@@ -77,31 +82,28 @@ FF PROXY • Gaming Network Dashboard
 </div>
 
 <script>
-let active=false;
-
 function connect(){
  const ip=document.getElementById('ip').value.trim();
  const port=document.getElementById('port').value.trim();
- if(!ip || !port){
-  alert("Enter your proxy IP and port first.");
+
+ if(!ip || !port || Number(port)<1 || Number(port)>65535){
+  alert("Enter a valid proxy host and port.");
   return;
  }
- active=true;
+
  document.getElementById('status').innerText="● CONFIGURATION READY";
  document.getElementById('status').style.color="#00eaff";
- document.getElementById('connection').innerText="Not connected";
- document.getElementById('serverName').innerText=ip+":"+port;
  document.getElementById('selected').innerText=
  document.getElementById('server').value;
+ document.getElementById('serverName').innerText=ip+":"+port;
  document.getElementById('ping').innerText="--";
- alert("Settings ready. A real proxy tunnel is not connected yet.");
+
+ alert("Configuration saved. No VPN tunnel is connected.");
 }
 
 function disconnect(){
- active=false;
  document.getElementById('status').innerText="● DISCONNECTED";
  document.getElementById('status').style.color="#ffb74d";
- document.getElementById('connection').innerText="Offline";
  document.getElementById('serverName').innerText="None";
  document.getElementById('ping').innerText="--";
 }
@@ -112,9 +114,35 @@ function save(){
   port:document.getElementById('port').value,
   username:document.getElementById('username').value
  };
+
  localStorage.setItem("ffproxy_settings",JSON.stringify(data));
  document.getElementById('saved').innerText="Settings saved on this device.";
 }
+
+function updateNetwork(){
+ document.getElementById('connection').innerText=
+ navigator.onLine ? "Online" : "Offline";
+}
+
+window.addEventListener("online",updateNetwork);
+window.addEventListener("offline",updateNetwork);
+updateNetwork();
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js")
+  .catch(error=>console.log(error));
+ });
+}
+
+try{
+ const data=JSON.parse(localStorage.getItem("ffproxy_settings"));
+ if(data){
+  document.getElementById("ip").value=data.ip||"";
+  document.getElementById("port").value=data.port||"";
+  document.getElementById("username").value=data.username||"";
+ }
+}catch(e){}
 </script>
 </body>
 </html>
