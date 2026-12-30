@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FF PROXY</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b16;color:white;
+ font-family:Arial,sans-serif;padding:20px;
+}
+.app{max-width:450px;margin:auto}
+h1{text-align:center;color:#00eaff}
+.sub{text-align:center;color:#aaa}
+.card{
+ background:#151c2d;border:1px solid #27344e;
+ border-radius:16px;padding:18px;margin:16px 0;
+}
+.status{text-align:center;font-size:20px;color:#ffb74d}
+button,select,input{
+ width:100%;padding:14px;margin-top:12px;
+ border:0;border-radius:10px;font-size:16px;
+}
+button{background:#00d9ed;color:#07101b;font-weight:bold}
+.disconnect{background:#e94c65;color:white}
+input,select{background:#222d43;color:white}
+.info{display:flex;justify-content:space-between;margin:12px 0}
+.small{color:#9daac1;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>⚡ FF PROXY</h1>
+<p class="sub">ALL IN ONE GAMING NETWORK</p>
+
+<div class="card">
+ <p class="small">CONNECTION STATUS</p>
+ <div class="status" id="status">● DISCONNECTED</div>
+ <button onclick="connect()" id="connect">CONNECT</button>
+ <button onclick="disconnect()" class="disconnect">DISCONNECT</button>
+</div>
+
+<div class="card">
+<h3>🌐 Select Server</h3>
+<select id="server">
+<option value="Auto">Auto Select</option>
+<option value="India">India</option>
+<option value="Singapore">Singapore</option>
+<option value="Germany">Germany</option>
+<option value="Japan">Japan</option>
+</select>
+<div class="info"><span>Selected Server</span><b id="selected">Auto</b></div>
+</div>
+
+<div class="card">
+<h3>⚙️ Custom Proxy</h3>
+<input id="ip" placeholder="Proxy Server IP / Host">
+<input id="port" placeholder="Proxy Port" type="number">
+<input id="username" placeholder="Username (optional)">
+<input id="password" placeholder="Password (optional)" type="password">
+<button onclick="save()">SAVE SETTINGS</button>
+<p class="small" id="saved"></p>
+</div>
+
+<div class="card">
+<h3>📊 Network Information</h3>
+<div class="info"><span>Connection</span><b id="connection">Offline</b></div>
+<div class="info"><span>Server</span><b id="serverName">None</b></div>
+<div class="info"><span>Ping</span><b id="ping">--</b></div>
+</div>
+
+<p class="small" style="text-align:center">
+FF PROXY • Gaming Network Dashboard
+</p>
+</div>
+
+<script>
+let active=false;
+
+function connect(){
+ const ip=document.getElementById('ip').value.trim();
+ const port=document.getElementById('port').value.trim();
+ if(!ip || !port){
+  alert("Enter your proxy IP and port first.");
+  return;
+ }
+ active=true;
+ document.getElementById('status').innerText="● CONFIGURATION READY";
+ document.getElementById('status').style.color="#00eaff";
+ document.getElementById('connection').innerText="Not connected";
+ document.getElementById('serverName').innerText=ip+":"+port;
+ document.getElementById('selected').innerText=
+ document.getElementById('server').value;
+ document.getElementById('ping').innerText="--";
+ alert("Settings ready. A real proxy tunnel is not connected yet.");
+}
+
+function disconnect(){
+ active=false;
+ document.getElementById('status').innerText="● DISCONNECTED";
+ document.getElementById('status').style.color="#ffb74d";
+ document.getElementById('connection').innerText="Offline";
+ document.getElementById('serverName').innerText="None";
+ document.getElementById('ping').innerText="--";
+}
+
+function save(){
+ const data={
+  ip:document.getElementById('ip').value,
+  port:document.getElementById('port').value,
+  username:document.getElementById('username').value
+ };
+ localStorage.setItem("ffproxy_settings",JSON.stringify(data));
+ document.getElementById('saved').innerText="Settings saved on this device.";
+}
+</script>
+</body>
+</html>
