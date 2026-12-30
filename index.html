@@ -3,146 +3,310 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080b16">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon-192.png">
 <title>FF PROXY</title>
 
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;background:#080b16;color:white;
- font-family:Arial,sans-serif;padding:20px;
+ font-family:Arial;padding:16px;
 }
-.app{max-width:450px;margin:auto}
+.app{max-width:460px;margin:auto}
 h1{text-align:center;color:#00eaff}
-.sub{text-align:center;color:#aaa}
+.sub{text-align:center;color:#9daac1}
 .card{
  background:#151c2d;border:1px solid #27344e;
- border-radius:16px;padding:18px;margin:16px 0;
+ border-radius:16px;padding:17px;margin:15px 0;
 }
-.status{text-align:center;font-size:20px;color:#ffb74d}
-button,select,input{
- width:100%;padding:14px;margin-top:12px;
- border:0;border-radius:10px;font-size:16px;
+button,input,select{
+ width:100%;padding:13px;margin-top:10px;
+ border:0;border-radius:10px;font-size:15px;
 }
 button{background:#00d9ed;color:#07101b;font-weight:bold}
-.disconnect{background:#e94c65;color:white}
+.red{background:#e94c65;color:white}
+.gray{background:#29364e;color:white}
 input,select{background:#222d43;color:white}
+.status{text-align:center;font-size:20px;color:#ffb74d}
 .info{display:flex;justify-content:space-between;margin:12px 0}
-.small{color:#9daac1;font-size:13px}
+.small{font-size:12px;color:#9daac1}
+.nav{display:flex;gap:7px;flex-wrap:wrap}
+.nav button{flex:1;min-width:65px;font-size:12px}
+.page{display:none}
+.page.active{display:block}
+.server-item,.history-item{
+ background:#202b40;padding:12px;
+ border-radius:10px;margin-top:10px;
+}
+.server-item button{width:auto;padding:8px 12px}
+#splash{
+ position:fixed;inset:0;background:#080b16;
+ z-index:9999;display:flex;align-items:center;
+ justify-content:center;flex-direction:column;
+}
+#splash h1{font-size:38px;text-shadow:0 0 20px #00eaff}
+.loader{width:180px;height:5px;background:#26334a;
+ border-radius:10px;overflow:hidden}
+.loader span{display:block;height:100%;width:0;
+ background:#00eaff;animation:load 3s linear forwards}
+@keyframes load{to{width:100%}}
 </style>
 </head>
 
 <body>
+
+<div id="splash">
+<h1>⚡ FF PROXY</h1>
+<p class="sub">GAMING NETWORK</p>
+<div class="loader"><span></span></div>
+<p class="small">INITIALIZING...</p>
+</div>
+
 <div class="app">
+
 <h1>⚡ FF PROXY</h1>
 <p class="sub">ALL IN ONE GAMING NETWORK</p>
 
+<div class="nav">
+<button onclick="showPage('home')">HOME</button>
+<button onclick="showPage('servers')">SERVERS</button>
+<button onclick="showPage('history')">HISTORY</button>
+<button onclick="showPage('settings')">SETTINGS</button>
+</div>
+
+<section id="home" class="page active">
+
 <div class="card">
- <p class="small">CONNECTION STATUS</p>
- <div class="status" id="status">● DISCONNECTED</div>
- <button onclick="connect()">CONNECT</button>
- <button onclick="disconnect()" class="disconnect">DISCONNECT</button>
+<p class="small">CONNECTION STATUS</p>
+<div class="status" id="status">● DISCONNECTED</div>
+<button onclick="connect()">CONNECT</button>
+<button class="red" onclick="disconnect()">DISCONNECT</button>
+<p class="small">Configuration dashboard only. No VPN tunnel is active.</p>
 </div>
 
 <div class="card">
 <h3>🌐 Select Server</h3>
-<select id="server">
-<option value="Auto">Auto Select</option>
-<option value="India">India</option>
-<option value="Singapore">Singapore</option>
-<option value="Germany">Germany</option>
-<option value="Japan">Japan</option>
+<select id="server" onchange="updateSelected()">
+<option>Auto</option>
+<option>India</option>
+<option>Singapore</option>
+<option>Germany</option>
+<option>Japan</option>
 </select>
-<div class="info"><span>Selected Server</span><b id="selected">Auto</b></div>
+<div class="info">
+<span>Selected Server</span>
+<b id="selected">Auto</b>
+</div>
 </div>
 
 <div class="card">
 <h3>⚙️ Custom Proxy</h3>
-<input id="ip" placeholder="Proxy Server IP / Host">
-<input id="port" placeholder="Proxy Port" type="number">
+<input id="ip" placeholder="Proxy Host">
+<input id="port" type="number" placeholder="Proxy Port">
 <input id="username" placeholder="Username (optional)">
-<input id="password" placeholder="Password (optional)" type="password">
+<input id="password" type="password" placeholder="Password (optional)">
 <button onclick="save()">SAVE SETTINGS</button>
 <p class="small" id="saved"></p>
 </div>
 
 <div class="card">
 <h3>📊 Network Information</h3>
-<div class="info"><span>Internet</span><b id="connection">Checking...</b></div>
+<div class="info"><span>Internet</span><b id="connection">Checking</b></div>
 <div class="info"><span>Proxy</span><b id="serverName">None</b></div>
-<div class="info"><span>Ping</span><b id="ping">--</b></div>
+<div class="info"><span>Ping</span><b>--</b></div>
 </div>
+</section>
+
+<section id="servers" class="page">
+<div class="card">
+<h3>🌍 Server Management</h3>
+<input id="newServer" placeholder="Server name">
+<input id="newHost" placeholder="Server host">
+<input id="newPort" type="number" placeholder="Server port">
+<button onclick="addServer()">ADD SERVER</button>
+<div id="serverList"></div>
+</div>
+</section>
+
+<section id="history" class="page">
+<div class="card">
+<h3>📜 Connection History</h3>
+<div id="historyList"></div>
+<button class="red" onclick="clearHistory()">CLEAR HISTORY</button>
+</div>
+</section>
+
+<section id="settings" class="page">
+<div class="card">
+<h3>⚙️ App Settings</h3>
+<p class="small">FF PROXY dashboard settings</p>
+<button class="gray" onclick="updateNetwork()">CHECK INTERNET</button>
+<button class="red" onclick="resetApp()">RESET APP DATA</button>
+</div>
+</section>
 
 <p class="small" style="text-align:center">
-FF PROXY • Gaming Network Dashboard
+FF PROXY • GAMING NETWORK DASHBOARD
 </p>
 </div>
 
 <script>
-function connect(){
- const ip=document.getElementById('ip').value.trim();
- const port=document.getElementById('port').value.trim();
+const $ = id => document.getElementById(id);
 
- if(!ip || !port || Number(port)<1 || Number(port)>65535){
-  alert("Enter a valid proxy host and port.");
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(name).classList.add("active");
+ if(name==="servers") renderServers();
+ if(name==="history") renderHistory();
+}
+
+function updateSelected(){
+ $("selected").innerText=$("server").value;
+}
+
+function connect(){
+ const host=$("ip").value.trim();
+ const port=Number($("port").value);
+
+ if(!host || !port || port<1 || port>65535){
+  alert("Enter valid proxy host and port.");
   return;
  }
 
- document.getElementById('status').innerText="● CONFIGURATION READY";
- document.getElementById('status').style.color="#00eaff";
- document.getElementById('selected').innerText=
- document.getElementById('server').value;
- document.getElementById('serverName').innerText=ip+":"+port;
- document.getElementById('ping').innerText="--";
-
- alert("Configuration saved. No VPN tunnel is connected.");
+ $("status").innerText="● CONFIGURATION READY";
+ $("status").style.color="#00eaff";
+ $("serverName").innerText=host+":"+port;
+ $("selected").innerText=$("server").value;
+ addHistory("Configuration checked: "+host+":"+port);
+ alert("Configuration ready. No real VPN tunnel is connected.");
 }
 
 function disconnect(){
- document.getElementById('status').innerText="● DISCONNECTED";
- document.getElementById('status').style.color="#ffb74d";
- document.getElementById('serverName').innerText="None";
- document.getElementById('ping').innerText="--";
+ $("status").innerText="● DISCONNECTED";
+ $("status").style.color="#ffb74d";
+ $("serverName").innerText="None";
+ addHistory("Dashboard disconnected");
 }
 
 function save(){
  const data={
-  ip:document.getElementById('ip').value,
-  port:document.getElementById('port').value,
-  username:document.getElementById('username').value
+  ip:$("ip").value,
+  port:$("port").value,
+  username:$("username").value
  };
-
  localStorage.setItem("ffproxy_settings",JSON.stringify(data));
- document.getElementById('saved').innerText="Settings saved on this device.";
+ $("saved").innerText="Settings saved successfully.";
 }
 
 function updateNetwork(){
- document.getElementById('connection').innerText=
- navigator.onLine ? "Online" : "Offline";
+ $("connection").innerText=navigator.onLine?"Online":"Offline";
 }
-
 window.addEventListener("online",updateNetwork);
 window.addEventListener("offline",updateNetwork);
 updateNetwork();
 
-if("serviceWorker" in navigator){
- window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./sw.js")
-  .catch(error=>console.log(error));
+function getServers(){
+ try{return JSON.parse(localStorage.getItem("ff_servers"))||[]}
+ catch(e){return []}
+}
+
+function addServer(){
+ const name=$("newServer").value.trim();
+ const host=$("newHost").value.trim();
+ const port=Number($("newPort").value);
+ if(!name||!host||port<1||port>65535){
+  alert("Enter valid server details.");
+  return;
+ }
+ const list=getServers();
+ list.push({name,host,port});
+ localStorage.setItem("ff_servers",JSON.stringify(list));
+ $("newServer").value="";
+ $("newHost").value="";
+ $("newPort").value="";
+ renderServers();
+}
+
+function renderServers(){
+ const list=getServers();
+ $("serverList").innerHTML="";
+ list.forEach((s,i)=>{
+  const div=document.createElement("div");
+  div.className="server-item";
+  const title=document.createElement("b");
+  title.textContent=s.name;
+  const detail=document.createElement("p");
+  detail.className="small";
+  detail.textContent=s.host+":"+s.port;
+  const del=document.createElement("button");
+  del.className="red";
+  del.textContent="DELETE";
+  del.onclick=()=>{
+   const arr=getServers();
+   arr.splice(i,1);
+   localStorage.setItem("ff_servers",JSON.stringify(arr));
+   renderServers();
+  };
+  div.append(title,detail,del);
+  $("serverList").appendChild(div);
  });
+ if(!list.length) $("serverList").textContent="No custom servers added.";
+}
+
+function addHistory(message){
+ let list=[];
+ try{list=JSON.parse(localStorage.getItem("ff_history"))||[]}
+ catch(e){}
+ list.unshift(new Date().toLocaleString()+" — "+message);
+ localStorage.setItem("ff_history",JSON.stringify(list.slice(0,50)));
+}
+
+function renderHistory(){
+ let list=[];
+ try{list=JSON.parse(localStorage.getItem("ff_history"))||[]}
+ catch(e){}
+ $("historyList").innerHTML="";
+ list.forEach(item=>{
+  const div=document.createElement("div");
+  div.className="history-item";
+  div.textContent=item;
+  $("historyList").appendChild(div);
+ });
+ if(!list.length) $("historyList").textContent="No history yet.";
+}
+
+function clearHistory(){
+ localStorage.removeItem("ff_history");
+ renderHistory();
+}
+
+function resetApp(){
+ if(confirm("Delete saved dashboard data?")){
+  localStorage.removeItem("ffproxy_settings");
+  localStorage.removeItem("ff_servers");
+  localStorage.removeItem("ff_history");
+  location.reload();
+ }
 }
 
 try{
  const data=JSON.parse(localStorage.getItem("ffproxy_settings"));
  if(data){
-  document.getElementById("ip").value=data.ip||"";
-  document.getElementById("port").value=data.port||"";
-  document.getElementById("username").value=data.username||"";
+  $("ip").value=data.ip||"";
+  $("port").value=data.port||"";
+  $("username").value=data.username||"";
  }
 }catch(e){}
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js").catch(console.error);
+ });
+}
+
+setTimeout(()=>$("splash").style.display="none",3000);
 </script>
 </body>
 </html>
