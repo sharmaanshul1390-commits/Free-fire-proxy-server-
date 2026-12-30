@@ -12,6 +12,7 @@ public class DashboardActivity extends Activity {
 
     LinearLayout root;
     TextView status;
+    TextView networkInfo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,6 +34,10 @@ public class DashboardActivity extends Activity {
         status.setTextColor(Color.YELLOW);
         status.setTextSize(19);
 
+        networkInfo = new TextView(this);
+        networkInfo.setTextColor(Color.WHITE);
+        networkInfo.setTextSize(16);
+
         Button servers = new Button(this);
         servers.setText("🌐 SERVER LIST");
 
@@ -47,12 +52,22 @@ public class DashboardActivity extends Activity {
 
         root.addView(title);
         root.addView(status);
+        root.addView(networkInfo);
         root.addView(connect);
         root.addView(disconnect);
         root.addView(servers);
         root.addView(settings);
 
         setContentView(root);
+
+        NetworkMonitor monitor = new NetworkMonitor(this);
+
+        String type = monitor.getNetworkType();
+        boolean online = monitor.isInternetAvailable();
+
+        networkInfo.setText(
+            online ? "Internet: " + type : "Offline"
+        );
 
         servers.setOnClickListener(v ->
             startActivity(new Intent(this, ServerActivity.class))
